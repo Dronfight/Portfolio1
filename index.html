@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Théo Soulat — Portfolio BTS SIO SISR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070c; --bg2:#0a0f18; --card:rgba(16,22,34,.72); --line:rgba(90,140,220,.16); --line2:rgba(90,140,220,.32);
+  --txt:#e8eef8; --muted:#8592a8; --cyan:#3ef0ff; --blue:#4f8dff; --green:#38f5b0; --violet:#a67bff; --warn:#ffb547; --red:#ff5d73;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:'DM Mono',ui-monospace,monospace;font-size:15px;line-height:1.7;overflow-x:hidden;cursor:default}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;line-height:1.1}
+a{color:var(--cyan);text-decoration:none}
+::selection{background:var(--cyan);color:#000}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ===== FOND ===== */
+#net{position:fixed;inset:0;z-index:0;pointer-events:none}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7) 100%)}
+#glow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(62,240,255,.09),transparent 65%);transform:translate(-50%,-50%);transition:opacity .3s}
+main{position:relative;z-index:2}
+
+/* ===== BOOT ===== */
+#boot{position:fixed;inset:0;z-index:100;background:#020306;display:flex;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#boot.off{opacity:0;visibility:hidden}
+.boot-box{width:min(560px,90vw);font-size:13px;color:var(--green)}
+.boot-box .l{opacity:0;white-space:nowrap;overflow:hidden}
+.boot-box .l.on{opacity:1}
+.boot-box .ok{color:var(--cyan)}
+.bar{height:3px;background:rgba(62,240,255,.12);margin-top:22px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));box-shadow:0 0 14px var(--cyan);transition:width .25s}
+.boot-skip{margin-top:14px;font-size:11px;color:var(--muted);letter-spacing:.1em}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,calc(100% - 32px));
+  display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;border-radius:14px;
+  background:rgba(8,12,20,.66);backdrop-filter:blur(16px);border:1px solid var(--line)}
+.logo{font-family:'Syne';font-weight:800;font-size:18px;color:var(--txt);display:flex;align-items:center;gap:10px}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.links{display:flex;gap:2px}
+.links a{position:relative;color:var(--muted);font-size:12.5px;padding:8px 13px;border-radius:9px;transition:.25s;letter-spacing:.02em}
+.links a:hover{color:var(--txt);background:rgba(62,240,255,.06)}
+.links a.active{color:var(--cyan);background:rgba(62,240,255,.08)}
+.links a.active::after{content:"";position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.burger{display:none;background:none;border:1px solid var(--line2);color:var(--txt);width:40px;height:36px;border-radius:9px;cursor:pointer;font-size:18px}
+
+/* ===== PAGES ===== */
+.page{display:none;min-height:100vh;padding:130px 0 90px}
+.page.on{display:block}
+#wipe{position:fixed;inset:0;z-index:90;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(62,240,255,.2) 45%,var(--cyan) 50%,rgba(62,240,255,.2) 55%,transparent);transform:translateX(-110%)}
+#wipe.go{animation:wipe .7s cubic-bezier(.7,0,.3,1)}
+@keyframes wipe{to{transform:translateX(110%)}}
+.page.enter{animation:pageIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{0%{opacity:0;filter:blur(8px) hue-rotate(40deg);transform:translateY(16px)}100%{opacity:1;filter:none;transform:none}}
+
+.kicker{display:inline-flex;align-items:center;gap:10px;color:var(--cyan);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px}
+.kicker::before{content:"";width:28px;height:1px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.title{font-size:clamp(36px,5.6vw,68px);font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.lead{color:var(--muted);max-width:720px;margin-bottom:52px}
+.grad{background:linear-gradient(90deg,var(--blue),var(--cyan) 50%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+
+/* glitch */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;opacity:0}
+.glitch.run::before{color:var(--red);animation:g1 .5s steps(2) 1 forwards}
+.glitch.run::after{color:var(--cyan);animation:g2 .5s steps(2) 1 forwards}
+@keyframes g1{0%{opacity:.85;clip-path:inset(10% 0 60% 0);transform:translate(-4px,-2px)}50%{opacity:.85;clip-path:inset(55% 0 20% 0);transform:translate(4px,2px)}99%{opacity:.85}100%{opacity:0;clip-path:inset(80% 0 5% 0)}}
+@keyframes g2{0%{opacity:.85;clip-path:inset(65% 0 10% 0);transform:translate(4px,2px)}50%{opacity:.85;clip-path:inset(15% 0 60% 0);transform:translate(-4px,-1px)}99%{opacity:.85}100%{opacity:0;clip-path:inset(30% 0 50% 0)}}
+
+/* boutons */
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:11px;font-family:'DM Mono',ui-monospace,monospace;font-size:13.5px;color:var(--txt);
+  background:rgba(16,22,34,.8);border:1px solid var(--line2);overflow:hidden;transition:.25s;cursor:pointer}
+.btn::before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transition:.6s}
+.btn:hover::before{left:140%}
+.btn:hover{border-color:var(--cyan);box-shadow:0 0 24px rgba(62,240,255,.25);transform:translateY(-2px)}
+.btn.pri{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#03101c;border:0;font-weight:500}
+.btn.grn{color:var(--green);border-color:rgba(56,245,176,.45)}
+
+/* cartes holo */
+.holo{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;backdrop-filter:blur(10px);
+  transform-style:preserve-3d;transition:transform .2s ease,border-color .3s,box-shadow .3s;overflow:hidden}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(62,240,255,.14),transparent 45%)}
+.holo:hover{border-color:var(--line2);box-shadow:0 20px 50px -20px rgba(62,240,255,.25)}
+.holo:hover::after{opacity:1}
+.holo .corner{position:absolute;width:14px;height:14px;border-color:var(--cyan);opacity:.0;transition:.3s}
+.holo:hover .corner{opacity:.9}
+.c1{top:8px;left:8px;border-top:2px solid;border-left:2px solid}.c2{top:8px;right:8px;border-top:2px solid;border-right:2px solid}
+.c3{bottom:8px;left:8px;border-bottom:2px solid;border-left:2px solid}.c4{bottom:8px;right:8px;border-bottom:2px solid;border-right:2px solid}
+.holo h3{font-size:20px;margin-bottom:10px}
+.holo p{color:var(--muted);font-size:14px}
+.code{font-size:11px;letter-spacing:.18em;color:var(--cyan);display:block;margin-bottom:12px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.pill{font-size:11px;padding:3px 10px;border-radius:999px;background:rgba(62,240,255,.06);color:#a9c4dd;border:1px solid var(--line)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ===== ACCUEIL ===== */
+#p-accueil{display:none;align-items:center;padding-top:110px}
+#p-accueil.on{display:flex}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:50px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);
+  border:1px solid rgba(56,245,176,.35);background:rgba(56,245,176,.05);padding:7px 14px;border-radius:999px;margin-bottom:28px}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+.hero h1{font-size:clamp(50px,7.6vw,104px);font-weight:800;letter-spacing:-.03em}
+.typed{font-size:clamp(16px,1.8vw,20px);color:var(--txt);margin:22px 0 10px;min-height:34px}
+.typed .cur{display:inline-block;width:10px;height:1.1em;background:var(--cyan);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite;box-shadow:0 0 8px var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+.hero p.sub{color:var(--muted);max-width:600px;margin-bottom:36px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:44px;margin-top:56px}
+.stats b{font-family:'Syne';font-size:38px;display:block;color:var(--txt)}
+.stats span{font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+
+/* orbite */
+.orbit{position:relative;width:100%;aspect-ratio:1;max-width:420px;margin-left:auto}
+.ring{position:absolute;border-radius:50%;border:1px solid var(--line2);inset:0;animation:spin 40s linear infinite}
+.ring.r2{inset:14%;border-style:dashed;animation-duration:26s;animation-direction:reverse;border-color:rgba(62,240,255,.25)}
+.ring.r3{inset:30%;animation-duration:16s;border-color:rgba(56,245,176,.3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring .sat{position:absolute;top:-6px;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 16px var(--cyan)}
+.ring.r2 .sat{background:var(--green);box-shadow:0 0 16px var(--green)}
+.ring.r3 .sat{background:var(--violet);box-shadow:0 0 16px var(--violet)}
+.core{position:absolute;inset:40%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ff7ff,#1a6dff 55%,#071a3a);box-shadow:0 0 60px rgba(62,240,255,.55),inset 0 0 30px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;font-family:'Syne';font-weight:800;font-size:22px;color:#fff;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 90px rgba(62,240,255,.75),inset 0 0 30px rgba(0,0,0,.4)}}
+.chip{position:absolute;font-size:11px;padding:5px 10px;border-radius:8px;background:rgba(8,14,24,.85);border:1px solid var(--line2);color:#bfe9ff;white-space:nowrap;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:10.5px;letter-spacing:.3em;color:var(--muted)}
+
+/* ===== ENTREPRISE ===== */
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
+.terminal{background:rgba(4,8,14,.85);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;font-size:13px}
+.terminal .bar2{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.terminal .bar2 i{width:11px;height:11px;border-radius:50%;background:#2a3446}
+.terminal .bar2 i:nth-child(1){background:#ff5f57}.terminal .bar2 i:nth-child(2){background:#febc2e}.terminal .bar2 i:nth-child(3){background:#28c840}
+.terminal .bar2 span{margin-left:10px;font-size:11px;color:var(--muted)}
+.terminal pre{padding:18px 20px;color:#bfe9ff;font-family:'DM Mono',ui-monospace,monospace;white-space:pre-wrap;min-height:250px}
+.terminal .k{color:var(--green)}.terminal .v{color:var(--txt)}.terminal .m{color:var(--muted)}
+
+/* ===== E5 ===== */
+.sp{cursor:pointer}
+.sp .open{margin-top:18px;font-size:12.5px;color:var(--cyan);display:inline-flex;gap:8px;align-items:center}
+.sp .open b{transition:.25s}.sp:hover .open b{transform:translateX(5px)}
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,4,8,.72);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:.3s}
+.modal.on{opacity:1;visibility:visible}
+.mbox{width:min(720px,100%);max-height:86vh;overflow:auto;background:#0b111c;border:1px solid var(--line2);border-radius:20px;padding:34px;position:relative;transform:scale(.94) translateY(10px);transition:.35s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 80px rgba(62,240,255,.15)}
+.modal.on .mbox{transform:none}
+.mbox h3{font-size:28px;margin:6px 0 14px}
+.mbox .close{position:absolute;top:16px;right:16px;background:none;border:1px solid var(--line2);color:var(--txt);width:36px;height:36px;border-radius:10px;cursor:pointer}
+.mbox h4{font-size:14px;color:var(--cyan);margin:22px 0 8px;letter-spacing:.05em}
+.mbox p,.mbox li{color:#c4cfdf;font-size:14px}
+.mbox ul{padding-left:18px}
+
+/* ===== E6 TIMELINE ===== */
+.tl{position:relative;padding-left:42px}
+.tl::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:linear-gradient(var(--cyan),var(--green),var(--violet));box-shadow:0 0 12px rgba(62,240,255,.5)}
+.tl .holo{margin-bottom:22px}
+.tl .holo::before{content:"";position:absolute;left:-37px;top:30px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.tl .holo{overflow:visible}
+.date{font-size:11.5px;color:var(--green);letter-spacing:.12em;text-transform:uppercase}
+
+/* ===== VEILLE ===== */
+.vtop{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-bottom:40px}
+.theme{background:linear-gradient(135deg,rgba(79,141,255,.14),rgba(56,245,176,.06));border-color:rgba(79,141,255,.4)}
+.threat{display:flex;gap:22px;align-items:center}
+.gauge{position:relative;width:130px;height:130px;flex:none}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .val b{font-family:'Syne';font-size:30px;color:var(--red);text-shadow:0 0 18px rgba(255,93,115,.6)}
+.gauge .val small{font-size:10px;color:var(--muted);letter-spacing:.14em}
+.lbl{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px;padding:6px;border:1px solid var(--line);border-radius:13px;background:rgba(8,12,20,.6);width:fit-content}
+.tab{background:none;border:0;color:var(--muted);font-family:'DM Mono',ui-monospace,monospace;font-size:13px;padding:9px 16px;border-radius:9px;cursor:pointer;transition:.25s}
+.tab:hover{color:var(--txt)}
+.tab.on{color:#03101c;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 20px rgba(62,240,255,.35)}
+.panel{display:none}.panel.on{display:block;animation:pageIn .5s ease}
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:'Syne';font-weight:600;color:var(--txt);background:rgba(62,240,255,.04)}
+td{color:#c4cfdf}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(62,240,255,.04)}
+tr:last-child td{border-bottom:0}
+.rel{display:inline-flex;gap:3px}.rel i{width:16px;height:6px;border-radius:2px;background:rgba(255,255,255,.1)}
+.rel i.f{background:var(--green);box-shadow:0 0 8px rgba(56,245,176,.6)}
+.ty{font-size:11px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.t1{background:rgba(79,141,255,.16);color:#8fb6ff}.t2{background:rgba(255,181,71,.15);color:var(--warn)}.t3{background:rgba(62,240,255,.12);color:var(--cyan)}.t4{background:rgba(166,123,255,.16);color:#c6a8ff}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.flow .holo .step{font-size:11px;letter-spacing:.16em;color:var(--green)}
+.flow .holo .ico{font-size:26px;margin:8px 0}
+.fiche .row{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:18px 0;border-top:1px solid var(--line)}
+.fiche .row .k{font-family:'Syne';font-weight:600;color:var(--cyan)}
+.fiche .row .v{color:#c4cfdf;font-size:14px}
+.cves{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.cv{background:rgba(4,8,14,.8);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cv code{font-size:12px;color:var(--txt)}
+.cv b{display:block;font-family:'Syne';font-size:26px;margin:2px 0}
+.cv small{font-size:11px;color:var(--muted)}
+.meter{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.todo{list-style:none}
+.todo li{padding:5px 0 5px 30px;position:relative}
+.todo li::before{content:"";position:absolute;left:0;top:10px;width:15px;height:15px;border:1.5px solid var(--muted);border-radius:4px}
+.todo li.done::before{background:var(--green);border-color:var(--green);box-shadow:0 0 10px var(--green)}
+.st{font-size:11px;padding:3px 10px;border-radius:999px}
+.st.d{background:rgba(56,245,176,.14);color:var(--green)}.st.t{background:rgba(255,255,255,.06);color:var(--muted)}
+
+/* ===== A PROPOS ===== */
+.info{list-style:none}
+.info li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.info li span:first-child{color:var(--muted)}
+.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 26px}
+.sk .n{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.sk .n span{color:var(--muted);font-size:11px}
+.sk .b{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.sk .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 10px rgba(62,240,255,.6);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+
+footer{position:relative;z-index:2;text-align:center;padding:26px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);letter-spacing:.06em}
+
+@media (max-width:980px){
+  .links{display:none;position:absolute;top:58px;left:0;right:0;flex-direction:column;background:rgba(8,12,20,.96);padding:10px;border:1px solid var(--line);border-radius:14px}
+  .links.open{display:flex}
+  .burger{display:block}
+  .hero,.split,.vtop{grid-template-columns:1fr}
+  .orbit{max-width:300px;margin:20px auto 0}
+  .g3,.g4,.flow{grid-template-columns:1fr 1fr}
+  .cves{grid-template-columns:1fr}
+}
+@media (max-width:620px){.g2,.g3,.g4,.flow,.skills{grid-template-columns:1fr}.fiche .row{grid-template-columns:1fr;gap:4px}.stats{gap:26px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ÉCRAN DE DÉMARRAGE -->
+<div id="boot">
+  <div class="boot-box">
+    <div class="l">&gt; Initialisation du portfolio...</div>
+    <div class="l">&gt; Connexion au domaine <span class="ok">SISR.local</span> ............ <span class="ok">[OK]</span></div>
+    <div class="l">&gt; Chargement des modules : E5, E6, Veille ........ <span class="ok">[OK]</span></div>
+    <div class="l">&gt; Authentification Kerberos ..................... <span class="ok">[OK]</span></div>
+    <div class="l">&gt; Bienvenue. Utilisateur : <span class="ok">visiteur</span></div>
+    <div class="bar"><i id="bootbar"></i></div>
+    <div class="boot-skip">CLIQUER POUR PASSER</div>
+  </div>
+</div>
+
+<canvas id="net"></canvas>
+<div class="scan"></div><div class="vignette"></div><div id="glow"></div><div id="wipe"></div>
+
+<nav>
+  <a href="#/accueil" class="logo"><span class="dot"></span>THÉO.SISR</a>
+  <button class="burger" aria-label="Menu" onclick="document.querySelector('.links').classList.toggle('open')">☰</button>
+  <div class="links">
+    <a href="#/accueil" data-r="accueil">Accueil</a>
+    <a href="#/entreprise" data-r="entreprise">Entreprise</a>
+    <a href="#/e5" data-r="e5">Épreuve E5</a>
+    <a href="#/e6" data-r="e6">Épreuve E6</a>
+    <a href="#/veille" data-r="veille">Veille techno</a>
+    <a href="#/apropos" data-r="apropos">À propos</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= ACCUEIL ================= -->
+<section class="page" id="p-accueil">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="status rv"><i></i>Alternant · disponible</span>
+        <h1 class="rv"><span class="scramble" data-text="Théo Soulat">Théo Soulat</span><br><span class="grad">Systèmes &amp; Réseaux</span></h1>
+        <div class="typed rv">&gt; <span id="typed"></span><span class="cur"></span></div>
+        <p class="sub rv">Étudiant en BTS SIO option SISR, en alternance à la Cellule de Maintenance des Réseaux de l'Hôpital Paris Est Val-de-Marne.</p>
+        <div class="ctas rv">
+          <a href="#/e5" class="btn pri">Mes réalisations →</a>
+          <a href="#/veille" class="btn grn">Veille Active Directory</a>
+          <a href="CV_Théo_Soulat.pdf" class="btn" download>Télécharger mon CV</a>
+        </div>
+        <div class="stats rv">
+          <div><b class="count" data-to="4">0</b><span>situations pro</span></div>
+          <div><b class="count" data-to="9">0</b><span>sources de veille</span></div>
+          <div><b class="count" data-to="11">0</b><span>technologies</span></div>
+        </div>
+      </div>
+      <div class="orbit rv">
+        <div class="ring"><span class="sat"></span></div>
+        <div class="ring r2"><span class="sat"></span></div>
+        <div class="ring r3"><span class="sat"></span></div>
+        <div class="core">SISR</div>
+        <span class="chip" style="top:6%;left:0">Active Directory</span>
+        <span class="chip" style="top:22%;right:-4%;animation-delay:-2s">Cisco</span>
+        <span class="chip" style="bottom:20%;left:-6%;animation-delay:-4s">Linux</span>
+        <span class="chip" style="bottom:4%;right:6%;animation-delay:-1s">VMware</span>
+        <span class="chip" style="top:50%;right:-10%;animation-delay:-3s">GLPI</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENTREPRISE ================= -->
+<section class="page" id="p-entreprise">
+  <div class="wrap">
+    <span class="kicker rv">01 · Entreprise d'accueil</span>
+    <h2 class="title rv"><span class="glitch" data-t="HPEVM — CMR">HPEVM — CMR</span></h2>
+    <p class="lead rv">Mon alternance se déroule à l'Hôpital Paris Est Val-de-Marne, au sein de la Cellule de Maintenance des Réseaux : l'équipe qui garde le réseau et les systèmes de l'hôpital opérationnels.</p>
+    <div class="split">
+      <div class="grid g2">
+        <div class="holo rv tilt"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">MISSION_01</span><h3>Maintien en conditions opérationnelles</h3><p>Suivi du réseau, des serveurs et des postes dans un environnement hospitalier où la disponibilité est vitale.</p></div>
+        <div class="holo rv tilt"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">MISSION_02</span><h3>Domaine Windows</h3><p>Gestion des comptes et des groupes dans Active Directory, application des stratégies de groupe.</p></div>
+        <div class="holo rv tilt"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">MISSION_03</span><h3>Réseau Cisco</h3><p>Équipements Cisco, VLAN et interventions sur l'infrastructure réseau de l'établissement.</p></div>
+        <div class="holo rv tilt"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">MISSION_04</span><h3>Gestion de parc</h3><p>Inventaire et suivi du matériel, traitement des demandes des services.</p></div>
+      </div>
+      <div class="terminal rv">
+        <div class="bar2"><i></i><i></i><i></i><span>theo@cmr:~$ whoami --entreprise</span></div>
+        <pre id="term"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= E5 ================= -->
+<section class="page" id="p-e5">
+  <div class="wrap">
+    <span class="kicker rv">02 · Épreuve E5</span>
+    <h2 class="title rv"><span class="glitch" data-t="Situations professionnelles">Situations professionnelles</span></h2>
+    <p class="lead rv">Quatre réalisations documentées par un compte rendu PDF. Clique sur une carte pour ouvrir le détail.</p>
+    <div class="grid g2">
+      <div class="holo rv tilt sp" data-m="m1"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">SP_01</span><h3>Cluster web haute disponibilité</h3><p>Répartition de charge avec HAProxy et bascule automatique avec Heartbeat sur VMware.</p><div class="pills"><span class="pill">HAProxy</span><span class="pill">Heartbeat</span><span class="pill">Apache2</span><span class="pill">VMware</span></div><span class="open">Ouvrir le détail <b>→</b></span></div>
+      <div class="holo rv tilt sp" data-m="m2"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">SP_02</span><h3>Routeur Linux</h3><p>Un serveur Linux qui assure le DHCP, la translation d'adresses et le routage entre réseaux.</p><div class="pills"><span class="pill">Linux</span><span class="pill">DHCP</span><span class="pill">NAT</span><span class="pill">Routage</span></div><span class="open">Ouvrir le détail <b>→</b></span></div>
+      <div class="holo rv tilt sp" data-m="m3"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">SP_03</span><h3>Gestion de parc OCS / GLPI / AD</h3><p>Inventaire automatique, gestion du parc et des tickets, authentification via Active Directory.</p><div class="pills"><span class="pill">OCS Inventory</span><span class="pill">GLPI</span><span class="pill">MariaDB</span><span class="pill">LDAP</span></div><span class="open">Ouvrir le détail <b>→</b></span></div>
+      <div class="holo rv tilt sp" data-m="m4"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="code">SP_04</span><h3>VLAN &amp; routage inter-VLAN</h3><p>Segmentation du réseau en VLAN et routage entre VLAN sur équipements Cisco.</p><div class="pills"><span class="pill">Cisco</span><span class="pill">VLAN</span><span class="pill">802.1Q</span><span class="pill">Packet Tracer</span></div><span class="open">Ouvrir le détail <b>→</b></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= E6 ================= -->
+<section class="page" id="p-e6">
+  <div class="wrap">
+    <span class="kicker rv">03 · Épreuve E6</span>
+    <h2 class="title rv"><span class="glitch" data-t="Administration systèmes & réseaux">Administration systèmes &amp; réseaux</span></h2>
+    <p class="lead rv">Mes projets d'infrastructure dans l'ordre chronologique, avec leurs documents.</p>
+    <div class="tl">
+      <div class="holo rv tilt"><span class="date">Projet 01</span><h3 style="margin-top:6px">TechNova Solutions — infrastructure multi-sites</h3><p>Conception d'une infrastructure réseau sur trois sites dans Cisco Packet Tracer : plan d'adressage, VLAN, routage et interconnexion des sites.</p><div class="pills"><span class="pill">Cisco</span><span class="pill">Packet Tracer</span><span class="pill">Routage</span></div><a class="btn" style="margin-top:18px" href="#">Document (PDF) →</a></div>
+      <div class="holo rv tilt"><span class="date">Projet 02</span><h3 style="margin-top:6px">NovaTech — OCS Inventory &amp; GLPI</h3><p>Déploiement d'OCS Inventory et de GLPI sous VMware Workstation, remontée de l'inventaire des postes et compte rendu complet.</p><div class="pills"><span class="pill">OCS</span><span class="pill">GLPI</span><span class="pill">VMware</span></div><a class="btn" style="margin-top:18px" href="#">Document (PDF) →</a></div>
+      <div class="holo rv tilt"><span class="date">Projet 03 · Session 2026</span><h3 style="margin-top:6px">StadiumCompany — cahier des charges</h3><p>Réponse au cahier des charges StadiumCompany : maquette réseau Packet Tracer et documentation technique.</p><div class="pills"><span class="pill">Cisco</span><span class="pill">Cahier des charges</span></div><a class="btn" style="margin-top:18px" href="#">Document (PDF) →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VEILLE ================= -->
+<section class="page" id="p-veille">
+  <div class="wrap">
+    <span class="kicker rv">04 · Veille informationnelle</span>
+    <h2 class="title rv"><span class="glitch" data-t="Sécurisation d'Active Directory">Sécurisation d'Active Directory</span></h2>
+    <p class="lead rv">Je suis les failles, les attaques et les bonnes pratiques de durcissement d'Active Directory, l'annuaire qui gère l'identité de la plupart des organisations.</p>
+
+    <div class="vtop">
+      <div class="holo theme rv">
+        <span class="code">POURQUOI_CE_THÈME</span>
+        <h3>Qui contrôle le contrôleur de domaine contrôle tout le réseau</h3>
+        <p>J'administre un domaine Windows en alternance et j'ai documenté un projet Active Directory dans ce portfolio. Suivre ses failles et son durcissement me sert directement, en entreprise comme en labo.</p>
+        <div class="pills"><span class="pill">#CVE</span><span class="pill">#Kerberos</span><span class="pill">#NTLM</span><span class="pill">#ADCS</span><span class="pill">#durcissement</span><span class="pill">#PatchTuesday</span></div>
+      </div>
+      <div class="holo rv" style="border-color:rgba(255,93,115,.35)">
+        <div class="threat">
+          <div class="gauge">
+            <svg width="130" height="130"><circle cx="65" cy="65" r="56" stroke="rgba(255,255,255,.08)" stroke-width="9" fill="none"/>
+              <circle id="garc" cx="65" cy="65" r="56" stroke="url(#gg)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/>
+              <defs><linearGradient id="gg"><stop offset="0" stop-color="#ffb547"/><stop offset="1" stop-color="#ff5d73"/></linearGradient></defs></svg>
+            <div class="val"><b>9,8</b><small>CVSS</small></div>
+          </div>
+          <div><span class="lbl">Dernière alerte suivie</span><p style="margin-top:8px;color:#c4cfdf;font-size:13px">Faille LDAP sans authentification visant les contrôleurs de domaine, corrigée le 10/11/2026.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs rv">
+      <button class="tab on" data-p="v1">Sources</button>
+      <button class="tab" data-p="v2">Outils</button>
+      <button class="tab" data-p="v3">Stratégie</button>
+      <button class="tab" data-p="v4">Fiches de veille</button>
+      <button class="tab" data-p="v5">Bilan</button>
+    </div>
+
+    <div class="panel on" id="v1">
+      <div class="tw"><table>
+        <thead><tr><th>#</th><th>Source</th><th>Type</th><th>Langue</th><th>Fiabilité</th><th>Fréquence</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td><a href="https://www.cert.ssi.gouv.fr/" target="_blank" rel="noopener">CERT-FR</a></td><td><span class="ty t1">Institutionnel</span></td><td>FR</td><td><span class="rel"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Quotidienne</td></tr>
+          <tr><td>02</td><td><a href="https://cyber.gouv.fr/" target="_blank" rel="noopener">ANSSI</a></td><td><span class="ty t1">Institutionnel</span></td><td>FR</td><td><span class="rel"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Mensuelle</td></tr>
+          <tr><td>03</td><td><a href="https://msrc.microsoft.com/update-guide" target="_blank" rel="noopener">Microsoft Security Response Center</a></td><td><span class="ty t2">Éditeur</span></td><td>EN</td><td><span class="rel"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Mensuelle</td></tr>
+          <tr><td>04</td><td><a href="https://www.it-connect.fr/" target="_blank" rel="noopener">IT-Connect</a></td><td><span class="ty t3">Presse / communauté</span></td><td>FR</td><td><span class="rel"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Quotidienne</td></tr>
+          <tr><td>05</td><td><a href="https://www.lemagit.fr/" target="_blank" rel="noopener">LeMagIT</a></td><td><span class="ty t3">Presse</span></td><td>FR</td><td><span class="rel"><i class="f"></i><i class="f"></i><i></i></span></td><td>Quotidienne</td></tr>
+          <tr><td>06</td><td><a href="https://thehackernews.com/" target="_blank" rel="noopener">The Hacker News</a></td><td><span class="ty t3">Presse</span></td><td>EN</td><td><span class="rel"><i class="f"></i><i class="f"></i><i></i></span></td><td>Quotidienne</td></tr>
+          <tr><td>07</td><td><a href="https://www.bleepingcomputer.com/" target="_blank" rel="noopener">BleepingComputer</a></td><td><span class="ty t3">Presse</span></td><td>EN</td><td><span class="rel"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Quotidienne</td></tr>
+          <tr><td>08</td><td><a href="https://adsecurity.org/" target="_blank" rel="noopener">ADSecurity.org</a></td><td><span class="ty t4">Communauté (expert)</span></td><td>EN</td><td><span class="rel"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Irrégulière</td></tr>
+          <tr><td>09</td><td><a href="https://www.reddit.com/r/sysadmin/" target="_blank" rel="noopener">r/sysadmin</a></td><td><span class="ty t4">Communauté (forum)</span></td><td>EN</td><td><span class="rel"><i class="f"></i><i></i><i></i></span></td><td>Continue</td></tr>
+        </tbody>
+      </table></div>
+      <p style="color:var(--muted);font-size:12.5px;margin-top:14px">Critères : auteur identifié, date visible, sources citées, fréquence de publication, indépendance.</p>
+    </div>
+
+    <div class="panel" id="v2">
+      <div class="flow">
+        <div class="holo tilt"><span class="step">01 · COLLECTER</span><div class="ico">📡</div><h3>FreshRSS</h3><p>Auto-hébergé sur une VM. Les 9 sources rangées en 4 dossiers : Institutionnel, Éditeur, Presse, Communauté.</p></div>
+        <div class="holo tilt"><span class="step">02 · ALERTER</span><div class="ico">🔔</div><h3>Google Alerts</h3><p>« Active Directory faille », « Active Directory vulnerability », « Kerberos OR NTLM Microsoft ».</p></div>
+        <div class="holo tilt"><span class="step">03 · CONSERVER</span><div class="ico">🗂️</div><h3>Obsidian</h3><p>Coffre « Veille » avec un modèle de fiche et des tags : #CVE, #Kerberos, #NTLM, #ADCS, #labo.</p></div>
+        <div class="holo tilt"><span class="step">04 · AUTOMATISER</span><div class="ico">⚡</div><h3>CERT-FR → Discord</h3><p>Le flux RSS du CERT-FR envoyé sur un salon Discord personnel via un webhook.</p></div>
+      </div>
+      <p style="color:var(--muted);font-size:12.5px;margin-top:16px">Captures datées à ajouter : agrégateur, alertes, archivage, automatisation.</p>
+    </div>
+
+    <div class="panel" id="v3">
+      <div class="tw"><table><tbody>
+        <tr><th style="width:240px">Mon thème</th><td>La sécurisation d'Active Directory face aux attaques sur l'identité.</td></tr>
+        <tr><th>Pourquoi</th><td>AD est la cible n°1 des attaquants une fois dans un réseau. Je l'administre en alternance et je l'ai documenté dans mon portfolio.</td></tr>
+        <tr><th>Sources principales</th><td>CERT-FR et Microsoft pour les failles officielles, IT-Connect et BleepingComputer pour les explications, ADSecurity.org pour l'expertise.</td></tr>
+        <tr><th>Fréquence</th><td>15 min le lundi et le jeudi sur FreshRSS. Alertes du CERT-FR lues le jour même. Point complet le lendemain de chaque Patch Tuesday.</td></tr>
+        <tr><th>Tri et mémorisation</th><td>Favoris dans FreshRSS, puis une note Obsidian taguée pour chaque article qui me concerne.</td></tr>
+        <tr><th>Restitution</th><td>Une fiche de veille par semaine sur 4 semaines, publiée ici, avec une action concrète (test en labo ou vérification en entreprise).</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="panel" id="v4">
+      <div class="holo fiche">
+        <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:10px">
+          <div><span class="code">FICHE_01</span><h3>Patch Tuesday de novembre 2026 : failles critiques dans Active Directory</h3></div>
+          <div style="font-size:12px;color:var(--muted);text-align:right">Lue le 30/11/2026<br><a href="https://www.it-connect.fr/patch-tuesday-novembre-2026-recapitulatif/" target="_blank" rel="noopener">IT-Connect</a> · Florian Burnel · 11/11/2026</div>
+        </div>
+        <div class="row"><div class="k">Résumé</div><div class="v">Microsoft a corrigé 1 093 failles le 10 novembre 2026. Trois touchent directement les contrôleurs de domaine :
+          <div class="cves">
+            <div class="cv"><code>CVE-2026-118146</code><b style="color:var(--warn)">8,8</b><small>AD DS · exécution de code à distance</small><div class="meter"><i data-w="88" style="background:var(--warn)"></i></div></div>
+            <div class="cv"><code>CVE-2026-118148</code><b style="color:var(--warn)">7,5</b><small>AD DS · élévation jusqu'à SYSTEM</small><div class="meter"><i data-w="75" style="background:var(--warn)"></i></div></div>
+            <div class="cv"><code>CVE-2026-119958</code><b style="color:var(--red)">9,8</b><small>LDAP · sans authentification</small><div class="meter"><i data-w="98" style="background:var(--red)"></i></div></div>
+          </div>Aucune n'était exploitée au moment du correctif.</div></div>
+        <div class="row"><div class="k">Analyse</div><div class="v">La faille AD la plus grave n'exige qu'un simple compte utilisateur : un poste compromis par hameçonnage suffit pour viser le contrôleur de domaine. Toute structure avec un domaine Windows Server 2016 à 2025 est concernée.</div></div>
+        <div class="row"><div class="k">Impact</div><div class="v">Les contrôleurs de domaine doivent être patchés en priorité, avant les postes clients. Un DC non mis à jour est le maillon le plus risqué du réseau.</div></div>
+        <div class="row"><div class="k">Action menée</div><div class="v"><ul class="todo">
+          <li>Vérifier l'installation de la mise à jour de novembre sur le DC du labo (<code>Get-HotFix</code>)</li>
+          <li>Vérifier que le port LDAP 389 n'est joignable que depuis le réseau interne</li>
+          <li>Échanger avec mon tuteur sur la planification des mises à jour des DC</li>
+        </ul></div></div>
+      </div>
+      <h3 style="margin:34px 0 14px;font-size:20px">Planning des fiches</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Fiche</th><th>Date prévue</th><th>Sujet</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>30/11/2026</td><td>Patch Tuesday novembre : failles AD DS et LDAP</td><td><span class="st d">Rédigée</span></td></tr>
+          <tr><td>02</td><td>09/12/2026</td><td>Patch Tuesday de décembre : nouvelles failles AD, Kerberos ou LDAP</td><td><span class="st t">À venir</span></td></tr>
+          <tr><td>03</td><td>16/12/2026</td><td>Abus des certificats AD CS</td><td><span class="st t">À venir</span></td></tr>
+          <tr><td>04</td><td>06/01/2027</td><td>Fin de NTLM et de RC4 dans Kerberos</td><td><span class="st t">À venir</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" id="v5">
+      <div class="holo"><span class="code">BILAN</span><h3>Ce que la veille m'a apporté</h3><p>Bilan rédigé après la quatrième fiche : correctifs appliqués au labo, faiblesses trouvées et corrigées, échanges avec mon tuteur sur la sécurité du domaine.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A PROPOS ================= -->
+<section class="page" id="p-apropos">
+  <div class="wrap">
+    <span class="kicker rv">05 · À propos</span>
+    <h2 class="title rv"><span class="glitch" data-t="Qui suis-je ?">Qui suis-je ?</span></h2>
+    <p class="lead rv">Passionné par les infrastructures, j'aime comprendre comment un réseau tient debout et comment le protéger.</p>
+    <div class="split">
+      <div class="holo rv">
+        <span class="code">PROFIL</span>
+        <ul class="info">
+          <li><span>Formation</span><span>BTS SIO option SISR — alternance</span></li>
+          <li><span>Établissement</span><span>Lycée IRIS, Paris 17e</span></li>
+          <li><span>Diplôme précédent</span><span>BAC PRO Systèmes Numériques</span></li>
+          <li><span>Entreprise</span><span>HPEVM — CMR</span></li>
+          <li><span>Loisir</span><span>Arbitrage de basketball</span></li>
+          <li><span>CV</span><span><a href="CV_Théo_Soulat.pdf" download>Télécharger le PDF</a></span></li>
+        </ul>
+        <div class="ctas" style="margin-top:24px">
+          <a class="btn pri" href="https://www.linkedin.com/in/theo-soulat" target="_blank" rel="noopener">LinkedIn →</a>
+          <a class="btn" href="CV_Théo_Soulat.pdf" download>Mon CV</a>
+        </div>
+      </div>
+      <div class="holo rv">
+        <span class="code">COMPÉTENCES</span>
+        <div class="skills">
+          <div class="sk"><div class="n">Windows Server<span>système</span></div><div class="b"><i data-w="80"></i></div></div>
+          <div class="sk"><div class="n">Active Directory<span>identité</span></div><div class="b"><i data-w="80"></i></div></div>
+          <div class="sk"><div class="n">Linux<span>système</span></div><div class="b"><i data-w="75"></i></div></div>
+          <div class="sk"><div class="n">Cisco<span>réseau</span></div><div class="b"><i data-w="75"></i></div></div>
+          <div class="sk"><div class="n">VMware<span>virtualisation</span></div><div class="b"><i data-w="75"></i></div></div>
+          <div class="sk"><div class="n">HAProxy<span>haute dispo</span></div><div class="b"><i data-w="65"></i></div></div>
+          <div class="sk"><div class="n">GLPI<span>parc</span></div><div class="b"><i data-w="75"></i></div></div>
+          <div class="sk"><div class="n">OCS Inventory<span>parc</span></div><div class="b"><i data-w="70"></i></div></div>
+          <div class="sk"><div class="n">MariaDB<span>base de données</span></div><div class="b"><i data-w="60"></i></div></div>
+          <div class="sk"><div class="n">Power BI<span>données</span></div><div class="b"><i data-w="55"></i></div></div>
+          <div class="sk"><div class="n">Power Apps<span>low-code</span></div><div class="b"><i data-w="50"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>© 2026 THÉO SOULAT · PORTFOLIO BTS SIO SISR · <span id="clock"></span></footer>
+
+<!-- MODALE E5 -->
+<div class="modal" id="modal"><div class="mbox"><button class="close" aria-label="Fermer">✕</button><div id="mcontent"></div></div></div>
+
+<script>
+/* ===== Données des situations E5 ===== */
+const SP={
+ m1:{c:"SP_01",t:"Cluster web haute disponibilité",o:"Garder un site web accessible même si un serveur tombe en panne.",s:["Création des machines virtuelles sous VMware","Installation d'Apache2 sur les serveurs web","Répartition de charge avec HAProxy","Bascule automatique de l'adresse virtuelle avec Heartbeat","Tests de panne : arrêt d'un nœud et vérification de la continuité"],tech:"HAProxy, Heartbeat, Apache2, VMware, Linux"},
+ m2:{c:"SP_02",t:"Routeur Linux",o:"Relier plusieurs réseaux et distribuer automatiquement les adresses IP grâce à un serveur Linux.",s:["Configuration de plusieurs interfaces réseau","Activation du routage IP","Mise en place du NAT pour l'accès à Internet","Serveur DHCP pour les clients","Tests de connectivité entre les réseaux"],tech:"Linux, DHCP, NAT, iptables, routage"},
+ m3:{c:"SP_03",t:"Gestion de parc OCS / GLPI / AD",o:"Inventorier automatiquement le parc et gérer les demandes des utilisateurs avec une authentification centralisée.",s:["Installation de la base MariaDB","Déploiement d'OCS Inventory et des agents sur les postes","Installation de GLPI et synchronisation avec OCS","Connexion de GLPI à Active Directory (LDAP)","Création et suivi de tickets"],tech:"OCS Inventory, GLPI, MariaDB, Apache2, Active Directory, LDAP"},
+ m4:{c:"SP_04",t:"VLAN & routage inter-VLAN",o:"Séparer les services en réseaux virtuels tout en leur permettant de communiquer de façon contrôlée.",s:["Création des VLAN sur les commutateurs","Configuration des ports d'accès et des liens trunk 802.1Q","Routage inter-VLAN","Tests de communication entre VLAN","Documentation du plan d'adressage"],tech:"Cisco IOS, VLAN, 802.1Q, Packet Tracer"}
+};
+
+/* ===== Démarrage ===== */
+const boot=document.getElementById('boot'),lines=[...boot.querySelectorAll('.l')],bar=document.getElementById('bootbar');
+let bi=0,booted=false;
+function endBoot(){if(booted)return;booted=true;boot.classList.add('off');route();}
+const bt=setInterval(()=>{if(bi<lines.length){lines[bi].classList.add('on');bi++;bar.style.width=(bi/lines.length*100)+'%'}else{clearInterval(bt);setTimeout(endBoot,350)}},300);
+boot.addEventListener('click',()=>{clearInterval(bt);endBoot()});
+if(sessionStorage&&(()=>{try{return sessionStorage.getItem('booted')}catch(e){return null}})()){clearInterval(bt);boot.style.display='none';booted=true}
+try{sessionStorage.setItem('booted','1')}catch(e){}
+
+/* ===== Réseau de particules ===== */
+const cv=document.getElementById('net'),cx=cv.getContext('2d');let W,H,P=[],mouse={x:-999,y:-999};
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  const n=Math.min(110,Math.floor(innerWidth*innerHeight/14000));P=[...Array(n)].map(()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35*devicePixelRatio,vy:(Math.random()-.5)*.35*devicePixelRatio}))}
+size();addEventListener('resize',size);
+addEventListener('mousemove',e=>{mouse.x=e.clientX*devicePixelRatio;mouse.y=e.clientY*devicePixelRatio;const g=document.getElementById('glow');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'});
+const D=130*devicePixelRatio;
+function draw(){cx.clearRect(0,0,W,H);
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    const dm=Math.hypot(p.x-mouse.x,p.y-mouse.y);if(dm<160*devicePixelRatio){p.x+=(p.x-mouse.x)/dm*.8;p.y+=(p.y-mouse.y)/dm*.8}
+    cx.fillStyle='rgba(62,240,255,.65)';cx.beginPath();cx.arc(p.x,p.y,1.4*devicePixelRatio,0,7);cx.fill()}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<D){cx.strokeStyle=`rgba(79,141,255,${(1-d/D)*.28})`;cx.lineWidth=devicePixelRatio*.8;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+  requestAnimationFrame(draw)}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
+
+/* ===== Routage des pages ===== */
+const pages=['accueil','entreprise','e5','e6','veille','apropos'];let current=null;
+function route(){
+  let r=(location.hash.replace('#/','')||'accueil');if(!pages.includes(r))r='accueil';
+  if(r===current)return;
+  const wipe=document.getElementById('wipe');wipe.classList.remove('go');void wipe.offsetWidth;if(current)wipe.classList.add('go');
+  const show=()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('on','enter'));
+    const pg=document.getElementById('p-'+r);pg.classList.add('on','enter');scrollTo(0,0);
+    document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('active',a.dataset.r===r));
+    document.querySelector('.links').classList.remove('open');
+    pg.querySelectorAll('.rv').forEach(el=>{el.classList.remove('in');io.observe(el)});
+    pg.querySelectorAll('.glitch').forEach(g=>{g.classList.remove('run');void g.offsetWidth;g.classList.add('run')});
+    onPage(r,pg);current=r;
+  };
+  current?setTimeout(show,260):show();
+}
+addEventListener('hashchange',route);
+
+/* apparition en cascade */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target,sib=[...el.parentElement.children].filter(c=>c.classList.contains('rv'));
+  el.style.transitionDelay=Math.min(sib.indexOf(el),6)*80+'ms';el.classList.add('in');io.unobserve(el)}}),{threshold:.1});
+
+/* actions propres à chaque page */
+function onPage(r,pg){
+  if(r==='accueil'){scramble(pg.querySelector('.scramble'));counters(pg)}
+  if(r==='entreprise')terminal();
+  if(r==='veille'){setTimeout(()=>document.getElementById('garc').style.strokeDashoffset=351.9*(1-.98),300);bars(pg,'.meter i')}
+  if(r==='apropos')setTimeout(()=>bars(pg,'.sk .b i'),300);
+}
+function bars(pg,sel){pg.querySelectorAll(sel).forEach(i=>{i.style.width=0;requestAnimationFrame(()=>setTimeout(()=>i.style.width=i.dataset.w+'%',60))})}
+
+/* texte déchiffré */
+function scramble(el){const fin=el.dataset.text,ch='!<>-_\\/[]{}—=+*^?#01';let f=0;
+  const t=setInterval(()=>{el.textContent=fin.split('').map((c,i)=>i<f/2?c:(c===' '?' ':ch[Math.floor(Math.random()*ch.length)])).join('');f++;if(f/2>fin.length){clearInterval(t);el.textContent=fin}},35)}
+
+/* compteurs */
+function counters(pg){pg.querySelectorAll('.count').forEach(c=>{const to=+c.dataset.to;let n=0;const t=setInterval(()=>{n++;c.textContent=n;if(n>=to)clearInterval(t)},900/to)})}
+
+/* texte tapé */
+const roles=['Administrateur systèmes & réseaux en formation','Windows Server · Active Directory · Linux','Cisco · VLAN · routage','Veille : sécurisation d\'Active Directory'];
+let ri=0,ci=0,del=false;const ty=document.getElementById('typed');
+(function type(){const w=roles[ri];ty.textContent=w.slice(0,ci);
+  if(!del&&ci<w.length){ci++;setTimeout(type,45)}else if(!del){del=true;setTimeout(type,1800)}
+  else if(ci>0){ci--;setTimeout(type,18)}else{del=false;ri=(ri+1)%roles.length;setTimeout(type,300)}})();
+
+/* terminal entreprise */
+let termT;
+function terminal(){const el=document.getElementById('term');clearTimeout(termT);el.innerHTML='';
+  const L=[['k','structure  '],['v','Hôpital Paris Est Val-de-Marne\n'],['k','service    '],['v','CMR — Cellule de Maintenance des Réseaux\n'],['k','contrat    '],['v','Alternance BTS SIO SISR\n'],['k','secteur    '],['v','Santé — établissement public\n'],['m','\n# environnement\n'],['k','annuaire   '],['v','Active Directory\n'],['k','réseau     '],['v','Cisco · VLAN\n'],['k','virtualis. '],['v','VMware\n'],['m','\n# statut : en service ✔']];
+  let i=0,j=0,span=null;(function tick(){if(i>=L.length)return;if(j===0){span=document.createElement('span');span.className=L[i][0];el.appendChild(span)}
+    span.textContent+=L[i][1][j];j++;if(j>=L[i][1].length){i++;j=0}termT=setTimeout(tick,14)})()}
+
+/* onglets veille */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');const p=document.getElementById(t.dataset.p);p.classList.add('on');if(t.dataset.p==='v4')bars(p,'.meter i')}));
+
+/* inclinaison 3D + reflet */
+document.querySelectorAll('.tilt').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');
+    c.style.transform=`perspective(900px) rotateX(${(y/r.height-.5)*-7}deg) rotateY(${(x/r.width-.5)*7}deg) translateY(-3px)`});
+  c.addEventListener('mouseleave',()=>c.style.transform='')});
+
+/* modale E5 */
+const modal=document.getElementById('modal');
+document.querySelectorAll('.sp').forEach(c=>c.addEventListener('click',()=>{const d=SP[c.dataset.m];
+  document.getElementById('mcontent').innerHTML=`<span class="code">${d.c}</span><h3>${d.t}</h3><h4>OBJECTIF</h4><p>${d.o}</p><h4>ÉTAPES</h4><ul>${d.s.map(x=>`<li>${x}</li>`).join('')}</ul><h4>TECHNOLOGIES</h4><p>${d.tech}</p><a class="btn pri" style="margin-top:24px" href="#">Ouvrir le compte rendu (PDF) →</a>`;
+  modal.classList.add('on')}));
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.close'))modal.classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on')});
+
+/* horloge */
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('fr-FR'),1000);
+
+if(booted)route();
+</script>
+</body>
+</html>
